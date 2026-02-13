@@ -15,7 +15,8 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->string('nama_barang');
-            $table->integer('stok');
+            $table->integer('stok')->default(0);        // unit tersedia
+            $table->integer('stok_rusak')->default(0);  // unit rusak
             $table->integer('harga_sewa');
             $table->string('gambar')->nullable();
             $table->timestamps();

@@ -9,6 +9,7 @@ class PersewaanDetail extends Model
     protected $fillable = [
         'persewaan_id',
         'barang_id',
+        'barang_unit_id',
         'nama_barang',
         'harga_sewa',
         'qty',
@@ -23,5 +24,10 @@ class PersewaanDetail extends Model
     public function barang()
     {
         return $this->belongsTo(Barang::class);
+    }
+
+    public function unit()
+    {
+        return $this->belongsTo(BarangUnit::class, 'barang_unit_id');
     }
 }

@@ -37,7 +37,7 @@
 
             <td>
                 @foreach($p->details as $d)
-                {{ $d->barang->nama_barang ?? '-' }}
+                {{ $d->nama_barang }}
                 ({{ $d->qty }})<br>
                 @endforeach
             </td>

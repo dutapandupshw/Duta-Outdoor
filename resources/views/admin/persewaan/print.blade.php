@@ -71,7 +71,7 @@
             <th>Tanggal</th>
             <th>Nama Penyewa</th>
             <th>Barang</th>
-            <th>Total</th>
+            <th>Total + Denda</th>
         </tr>
 
         @foreach($persewaan as $p)
@@ -84,7 +84,10 @@
                 {{ $d->nama_barang }} ({{ $d->qty }})<br>
                 @endforeach
             </td>
-            <td>Rp {{ number_format($p->total_harga) }}</td>
+            <td>
+                Rp {{ number_format($p->total_harga + $p->denda) }}
+            </td>
+
         </tr>
         @endforeach
     </table>

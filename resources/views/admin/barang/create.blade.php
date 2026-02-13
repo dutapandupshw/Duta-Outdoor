@@ -25,6 +25,15 @@
             </div>
 
             <div class="form-group">
+                <label>Kode Unit Prefix</label>
+                <input type="text"
+                    name="kode_prefix"
+                    placeholder="Contoh: TND1"
+                    required>
+            </div>
+
+
+            <div class="form-group">
                 <label>Stok</label>
                 <input type="number" name="stok" required>
             </div>

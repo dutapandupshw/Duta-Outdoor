@@ -7,18 +7,40 @@
 
 <div style="display:flex; gap:30px; align-items:flex-start;">
 
-    {{-- ================= KIRI : DETAIL ================= --}}
+    {{-- ================= KIRI : DETAIL TRANSAKSI ================= --}}
     <div style="flex:1">
         <div class="card">
 
             <p><b>Nama Penyewa :</b> {{ $persewaan->nama_penyewa }}</p>
             <p><b>No HP :</b> {{ $persewaan->no_hp }}</p>
-            <p><b>Tanggal Sewa :</b> {{ $persewaan->tgl_sewa }}</p>
-            <p><b>Tanggal Kembali :</b> {{ $persewaan->tgl_kembali }}</p>
+            <p><b>Tanggal Sewa :</b>
+                {{ \Carbon\Carbon::parse($persewaan->tgl_sewa)->translatedFormat('d F Y') }}
+            </p>
+
+            <p><b>Tanggal Kembali :</b>
+                {{ \Carbon\Carbon::parse($persewaan->tgl_kembali)->translatedFormat('d F Y') }}
+            </p>
+            <p><b>Kembali Real :</b>
+                {{ $persewaan->tgl_kembali_real
+        ? \Carbon\Carbon::parse($persewaan->tgl_kembali_real)->translatedFormat('d F Y')
+        : '-' }}
+            </p>
+
+
+
             <p><b>Lama Sewa :</b> {{ $persewaan->lama_sewa }} hari</p>
-            <p><b>Status :</b>
+
+            <p>
+                <b>Status :</b>
                 <span style="color:green;font-weight:bold;">Selesai</span>
             </p>
+
+            @if($persewaan->denda > 0)
+            <p style="color:red;">
+                <b>Total Denda :</b>
+                Rp {{ number_format($persewaan->denda) }}
+            </p>
+            @endif
 
             <hr>
 
@@ -51,6 +73,9 @@
                 @endforeach
             </table>
 
+            <hr>
+            <br>
+
             <a href="/admin/persewaan/riwayat" class="btn btn-back">
                 Kembali ke Riwayat
             </a>
@@ -58,13 +83,11 @@
         </div>
     </div>
 
-    {{-- ================= KANAN : STRUK + BUKTI ================= --}}
+    {{-- ================= KANAN : STRUK PEMBAYARAN ================= --}}
     <div style="width:360px; position:sticky; top:100px;">
         <div class="card">
 
-            <h3 style="text-align:center; margin-bottom:5px;">
-                DUTA OUTDOOR COLLECTION
-            </h3>
+            <h3 style="text-align:center;">DUTA OUTDOOR COLLECTION</h3>
             <p style="text-align:center; font-size:13px; color:#555;">
                 Persewaan Peralatan Outdoor
             </p>
@@ -74,11 +97,15 @@
             <p style="font-size:14px;">
                 Nama : {{ $persewaan->nama_penyewa }}<br>
                 No HP : {{ $persewaan->no_hp }}<br>
+                Tanggal Sewa : {{ $persewaan->tgl_sewa_format }} <br>
+                Tanggal Kembali : {{ $persewaan->tgl_kembali_format }}<br>
+                Kembali Real :{{ $persewaan->tgl_kembali_real_format }}<br>
                 Lama : {{ $persewaan->lama_sewa }} hari
             </p>
 
             <hr>
 
+            {{-- BARANG --}}
             <table style="width:100%; font-size:13px;">
                 @foreach($persewaan->details as $d)
                 <tr>
@@ -98,26 +125,52 @@
 
             <hr>
 
-            <p style="font-weight:bold;">
-                Total :
-                <span style="float:right;">
+            {{-- TOTAL SEWA --}}
+            <p>
+                Total Sewa :
+                <span style="float:right">
                     Rp {{ number_format($persewaan->total_harga) }}
                 </span>
             </p>
 
-            {{-- ===== BUKTI PEMBAYARAN ===== --}}
-            @if($persewaan->bukti_pembayaran)
+            {{-- ================= RINCIAN DENDA ================= --}}
+            @if($persewaan->denda > 0)
             <hr>
-            <h4 style="margin-bottom:8px;">Bukti Pembayaran</h4>
+            <p style="font-weight:bold;">Rincian Denda</p>
 
-            <img src="{{ asset('storage/'.$persewaan->bukti_pembayaran) }}"
-                style="width:100%; border-radius:8px; border:1px solid #ddd;">
+            @if($persewaan->denda_telat > 0)
+            <p style="color:#b91c1c;">
+                Denda Keterlambatan :
+                <span style="float:right">
+                    Rp {{ number_format($persewaan->denda_telat) }}
+                </span>
+            </p>
+            @endif
+
+            @if($persewaan->denda_rusak > 0)
+            <p style="color:#b91c1c;">
+                Denda Kerusakan :
+                <span style="float:right">
+                    Rp {{ number_format($persewaan->denda_rusak) }}
+                </span>
+            </p>
+            @endif
             @endif
 
             <hr>
 
+            {{-- TOTAL BAYAR --}}
+            <p style="font-size:18px;font-weight:bold;">
+                Total Bayar :
+                <span style="float:right">
+                    Rp {{ number_format($persewaan->total_harga + $persewaan->denda) }}
+                </span>
+            </p>
+
+            <hr>
+
             <button class="btn btn-edit"
-                style="width:100%; margin-top:10px;"
+                style="width:100%;"
                 onclick="printStruk()">
                 🖨 Cetak Struk
             </button>
@@ -129,93 +182,63 @@
 
 {{-- ================= STRUK CETAK ================= --}}
 <div id="printArea" style="display:none;">
-
-    {{-- GANTI CLASS: struk-58mm / struk-80mm --}}
     <div class="struk-58mm">
 
-        <div class="struk-title">
+        <div style="text-align:center;font-weight:bold;">
             DUTA OUTDOOR COLLECTION
         </div>
-
-        <div class="struk-subtitle">
+        <div style="text-align:center;font-size:12px;">
             Persewaan Peralatan Outdoor
         </div>
 
-        <div class="struk-line"></div>
+        <hr>
 
-        <div>
-            Nama : {{ $persewaan->nama_penyewa }}<br>
-            No HP : {{ $persewaan->no_hp }}<br>
-            Tgl Sewa : {{ $persewaan->tgl_sewa }}<br>
-            Tgl Kembali : {{ $persewaan->tgl_kembali }}<br>
-            Lama : {{ $persewaan->lama_sewa }} hari
-        </div>
+        Nama : {{ $persewaan->nama_penyewa }}<br>
+        No HP : {{ $persewaan->no_hp }}<br>
+        Tanggal Sewa : {{ $persewaan->tgl_sewa_format }} <br>
+        Tanggal Kembali : {{ $persewaan->tgl_kembali_format }}<br>
+        Kembali Real :{{ $persewaan->tgl_kembali_real_format }}<br>
+        Lama : {{ $persewaan->lama_sewa }} hari
 
-        <div class="struk-line"></div>
+        <hr>
 
-        <table class="struk-table">
-            @foreach($persewaan->details as $d)
-            <tr>
-                <td colspan="2">
-                    {{ $d->barang->nama_barang ?? '-' }}
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    {{ $d->qty }} × {{ number_format($d->harga_sewa) }}
-                    × {{ $persewaan->lama_sewa }} hari
-                </td>
-                <td class="text-right">
-                    {{ number_format($d->subtotal) }}
-                </td>
-            </tr>
-            @endforeach
-        </table>
+        @foreach($persewaan->details as $d)
+        {{ $d->nama_barang }}<br>
+        {{ $d->qty }} × {{ number_format($d->harga_sewa) }}
+        = {{ number_format($d->subtotal) }}<br>
+        @endforeach
 
-        <div class="struk-line"></div>
+        <hr>
 
-        <div class="bold">
-            Total :
-            <span style="float:right">
-                Rp {{ number_format($persewaan->total_harga) }}
-            </span>
-        </div>
+        Total Sewa :
+        {{ number_format($persewaan->total_harga) }}<br>
 
-        <div class="struk-line"></div>
-
-        <div>
-            Metode :
-            {{ $persewaan->metode_pembayaran == 'tunai' ? 'Tunai' : 'Non Tunai' }}
-        </div>
-
-        @if($persewaan->metode_pembayaran == 'tunai')
-        <div>
-            Bayar :
-            <span style="float:right">
-                Rp {{ number_format($persewaan->uang_bayar) }}
-            </span>
-        </div>
-
-        <div>
-            Kembali :
-            <span style="float:right">
-                Rp {{ number_format($persewaan->kembalian) }}
-            </span>
-        </div>
+        @if($persewaan->denda_telat > 0)
+        Denda Telat :
+        {{ number_format($persewaan->denda_telat) }}<br>
         @endif
 
-        <div class="struk-line"></div>
+        @if($persewaan->denda_rusak > 0)
+        Denda Rusak :
+        {{ number_format($persewaan->denda_rusak) }}<br>
+        @endif
 
-        <div class="text-center">
-            Terima kasih 🙏<br>
-            Simpan struk ini sebagai<br>
-            bukti pembayaran
+
+        <hr>
+
+        <b>
+            Total Bayar :
+            {{ number_format($persewaan->total_harga + $persewaan->denda) }}
+        </b>
+
+        <hr>
+
+        <div style="text-align:center;">
+            Terima kasih 🙏
         </div>
-
     </div>
 </div>
 
-{{-- ================= SCRIPT PRINT ================= --}}
 <script>
     function printStruk() {
         let printContents = document.getElementById('printArea').innerHTML;

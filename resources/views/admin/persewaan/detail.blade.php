@@ -13,10 +13,23 @@
 
             <p><b>Nama Penyewa :</b> {{ $persewaan->nama_penyewa }}</p>
             <p><b>No HP :</b> {{ $persewaan->no_hp }}</p>
-            <p><b>Tanggal Sewa :</b> {{ $persewaan->tgl_sewa }}</p>
-            <p><b>Tanggal Kembali :</b> {{ $persewaan->tgl_kembali }}</p>
+            <p><b>Tanggal Sewa :</b>
+                {{ \Carbon\Carbon::parse($persewaan->tgl_sewa)->translatedFormat('d F Y') }}
+            </p>
+
+            <p><b>Tanggal Kembali :</b>
+                {{ \Carbon\Carbon::parse($persewaan->tgl_kembali)->translatedFormat('d F Y') }}
+            </p>
+
             <p><b>Lama Sewa :</b> {{ $persewaan->lama_sewa }} hari</p>
             <p><b>Jaminan :</b> {{ $persewaan->jaminan_sewa }}</p>
+
+            <p>
+                <b>Metode Pembayaran :</b>
+                <span style="font-weight:bold;">
+                    {{ $persewaan->metode_pembayaran === 'tunai' ? 'Tunai' : 'Non Tunai (QRIS)' }}
+                </span>
+            </p>
 
             <hr>
 
@@ -49,18 +62,37 @@
                 @endforeach
             </table>
 
+            <hr>
+
+            <h3>
+                Total Bayar :
+                <span style="color:#16a34a;">
+                    Rp {{ number_format($persewaan->total_harga) }}
+                </span>
+            </h3>
+
             <br>
 
-            <form method="POST" action="/admin/persewaan/{{ $persewaan->id }}/kembali">
+            {{-- KEMBALIKAN --}}
+            <form method="POST"
+                id="formKembali"
+                action="/admin/persewaan/{{ $persewaan->id }}/kembali">
+
                 @csrf
-                <button class="btn btn-add">
+
+                <input type="hidden" name="rusak_data" id="rusakData">
+
+                <button type="button"
+                    class="btn btn-success"
+                    onclick="prosesPengembalian()">
                     Kembalikan Barang
                 </button>
             </form>
 
+
             <br>
 
-            <a href="/admin/persewaan/" class="btn btn-back">
+            <a href="/admin/persewaan" class="btn btn-back">
                 Kembali
             </a>
 
@@ -71,14 +103,15 @@
     <div style="width:360px; position:sticky; top:100px;">
         <div class="card">
 
-            <h3 style="margin-bottom:10px;">STRUK PEMBAYARAN</h3>
+            <h3>STRUK PEMBAYARAN</h3>
 
             <p><b>Nama :</b> {{ $persewaan->nama_penyewa }}</p>
+            <p><b>Tanggal Sewa :</b> {{ $persewaan->tgl_sewa_format }}</p>
+            <p><b>Tanggal Kembali :</b> {{ $persewaan->tgl_kembali_format }}</p>
             <p><b>Lama :</b> {{ $persewaan->lama_sewa }} hari</p>
 
             <hr>
 
-            {{-- RINCIAN BARANG --}}
             <table style="width:100%; font-size:13px;">
                 @foreach($persewaan->details as $d)
                 <tr>
@@ -98,56 +131,31 @@
 
             <hr>
 
-            <p><b>Total Bayar :</b><br>
-                Rp {{ number_format($persewaan->total_harga) }}
+            <p style="font-size:18px; font-weight:bold;">
+                Total :
+                <span style="float:right">
+                    Rp {{ number_format($persewaan->total_harga) }}
+                </span>
             </p>
 
-            <p><b>Metode :</b>
-                {{ $persewaan->metode_pembayaran == 'tunai' ? 'Tunai' : 'Non Tunai' }}
-            </p>
-
-            @if($persewaan->metode_pembayaran == 'tunai')
-            <p><b>Uang Diterima :</b><br>
-                Rp {{ number_format($persewaan->uang_bayar) }}
-            </p>
-
-            <p><b>Kembalian :</b><br>
-                Rp {{ number_format($persewaan->kembalian) }}
-            </p>
-            @endif
-
-            {{-- ================= BUKTI PEMBAYARAN ================= --}}
-            @if($persewaan->metode_pembayaran == 'non_tunai')
             <hr>
-            <h4>Bukti Pembayaran</h4>
 
             @if($persewaan->bukti_pembayaran)
-            <img src="{{ asset('storage/'.$persewaan->bukti_pembayaran) }}"
-                style="width:100%; border-radius:8px; margin-bottom:10px;">
+            <p><b>Bukti Pembayaran :</b></p>
+            <img
+                src="{{ asset('storage/'.$persewaan->bukti_pembayaran) }}"
+                style="width:200px; border-radius:8px; border:1px solid #ddd;">
             @else
-            <p><em>Belum ada bukti pembayaran</em></p>
+            <p><b>Bukti Pembayaran :</b>
+                <span style="color:#888;">Belum ada</span>
+            </p>
             @endif
 
-            <form method="POST"
-                action="/admin/persewaan/{{ $persewaan->id }}/upload-bukti"
-                enctype="multipart/form-data">
-                @csrf
-                <input type="file" name="bukti_pembayaran" required>
-                <br><br>
-                <button class="btn btn-add">
-                    Upload Bukti
-                </button>
-            </form>
-            @endif
 
             <hr>
 
-            <p style="font-size:13px; color:#666;">
-                Catatan ini akan digunakan sebagai struk pembayaran.
-            </p>
-
             <button class="btn btn-edit"
-                style="width:100%; margin-top:10px;"
+                style="width:100%;"
                 onclick="printStruk()">
                 🖨️ Cetak Struk
             </button>
@@ -159,102 +167,99 @@
 
 {{-- ================= STRUK CETAK ================= --}}
 <div id="printArea" style="display:none;">
-
-    {{-- GANTI CLASS: struk-58mm / struk-80mm --}}
     <div class="struk-58mm">
-
-        <div class="struk-title">
+        <div style="text-align:center;font-weight:bold;">
             DUTA OUTDOOR COLLECTION
         </div>
-
-        <div class="struk-subtitle">
+        <div style="text-align:center;font-size:12px;">
             Persewaan Peralatan Outdoor
         </div>
 
-        <div class="struk-line"></div>
+        <hr>
 
-        <div>
-            Nama : {{ $persewaan->nama_penyewa }}<br>
-            No HP : {{ $persewaan->no_hp }}<br>
-            Tgl Sewa : {{ $persewaan->tgl_sewa }}<br>
-            Tgl Kembali : {{ $persewaan->tgl_kembali }}<br>
-            Lama : {{ $persewaan->lama_sewa }} hari
-        </div>
+        Nama : {{ $persewaan->nama_penyewa }}<br>
+        No HP : {{ $persewaan->no_hp }}<br>
+        Tanggal Sewa : {{ $persewaan->tgl_sewa_format }} <br>
+        Tanggal Kembali : {{ $persewaan->tgl_kembali_format }} <br>
+        Lama : {{ $persewaan->lama_sewa }} hari
+        <hr>
 
-        <div class="struk-line"></div>
+        @foreach($persewaan->details as $d)
+        {{ $d->barang->nama_barang ?? '-' }}<br>
+        {{ $d->qty }} × {{ number_format($d->harga_sewa) }}
+        = {{ number_format($d->subtotal) }}<br>
+        @endforeach
 
-        <table class="struk-table">
-            @foreach($persewaan->details as $d)
-            <tr>
-                <td colspan="2">
-                    {{ $d->barang->nama_barang ?? '-' }}
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    {{ $d->qty }} × {{ number_format($d->harga_sewa) }}
-                    × {{ $persewaan->lama_sewa }} hari
-                </td>
-                <td class="text-right">
-                    {{ number_format($d->subtotal) }}
-                </td>
-            </tr>
-            @endforeach
-        </table>
-
-        <div class="struk-line"></div>
-
-        <div class="bold">
-            Total :
-            <span style="float:right">
-                Rp {{ number_format($persewaan->total_harga) }}
-            </span>
-        </div>
-
-        <div class="struk-line"></div>
-
-        <div>
-            Metode :
-            {{ $persewaan->metode_pembayaran == 'tunai' ? 'Tunai' : 'Non Tunai' }}
-        </div>
-
-        @if($persewaan->metode_pembayaran == 'tunai')
-        <div>
-            Bayar :
-            <span style="float:right">
-                Rp {{ number_format($persewaan->uang_bayar) }}
-            </span>
-        </div>
-
-        <div>
-            Kembali :
-            <span style="float:right">
-                Rp {{ number_format($persewaan->kembalian) }}
-            </span>
-        </div>
-        @endif
-
-        <div class="struk-line"></div>
-
-        <div class="text-center">
-            Terima kasih 🙏<br>
-            Simpan struk ini sebagai<br>
-            bukti pembayaran
-        </div>
-
+        <hr>
+        Total : Rp {{ number_format($persewaan->total_harga) }}
+        <hr>
+        Terima kasih 🙏
     </div>
 </div>
 
+{{-- DATA POPUP --}}
+<div id="popupData"
+    data-items='@json($popupItems)'>
+</div>
 
+
+{{-- ================= SCRIPT ================= --}}
 <script>
     function printStruk() {
-        let printContents = document.getElementById('printArea').innerHTML;
-        let originalContents = document.body.innerHTML;
-
-        document.body.innerHTML = printContents;
+        const html = document.getElementById('printArea').innerHTML;
+        const old = document.body.innerHTML;
+        document.body.innerHTML = html;
         window.print();
-        document.body.innerHTML = originalContents;
+        document.body.innerHTML = old;
         location.reload();
     }
+
+    // ✅ AMBIL DATA UNIT DARI BLADE
+    const popupItems = JSON.parse(
+        document.getElementById('popupData')?.dataset.items || '[]'
+    );
+
+    function prosesPengembalian() {
+
+        if (!confirm('Mulai proses pengembalian barang?')) {
+            return;
+        }
+
+        let rusak = [];
+
+        for (const barang of popupItems) {
+            for (const unit of barang.units) {
+
+                const rusakConfirm = confirm(
+                    `Apakah unit ${unit.kode_unit} RUSAK?`
+                );
+
+                if (rusakConfirm) {
+                    let denda = prompt(
+                        `Masukkan denda kerusakan untuk unit ${unit.kode_unit}`,
+                        "0"
+                    );
+
+                    if (denda === null) denda = 0;
+
+                    denda = parseInt(denda);
+                    if (isNaN(denda) || denda < 0) denda = 0;
+
+                    rusak.push({
+                        barang_unit_id: unit.id,
+                        denda: denda
+                    });
+                }
+            }
+        }
+
+        // 🔥 INI KUNCI UTAMA (SELALU TERISI)
+        document.getElementById('rusakData').value = JSON.stringify(rusak);
+
+        // 🔥 TIDAK ADA RETURN LAGI
+        document.getElementById('formKembali').submit();
+    }
 </script>
+
+
 @endsection

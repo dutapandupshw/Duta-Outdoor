@@ -8,8 +8,8 @@
 <div class="form-card">
 
     <form method="POST"
-          action="/admin/barang/{{ $barang->id }}"
-          enctype="multipart/form-data">
+        action="/admin/barang/{{ $barang->id }}"
+        enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -28,25 +28,25 @@
         <div class="form-group">
             <label>Nama Barang</label>
             <input type="text"
-                   name="nama_barang"
-                   value="{{ $barang->nama_barang }}"
-                   required>
+                name="nama_barang"
+                value="{{ $barang->nama_barang }}"
+                required>
         </div>
 
         <div class="form-group">
             <label>Stok</label>
             <input type="number"
-                   name="stok"
-                   value="{{ $barang->stok }}"
-                   required>
+                name="stok"
+                value="{{ $barang->stok }}"
+                required>
         </div>
 
         <div class="form-group">
             <label>Harga Sewa / Hari</label>
             <input type="number"
-                   name="harga_sewa"
-                   value="{{ $barang->harga_sewa }}"
-                   required>
+                name="harga_sewa"
+                value="{{ $barang->harga_sewa }}"
+                required>
         </div>
 
         <div class="form-group">
@@ -59,8 +59,8 @@
 
                     {{-- PREVIEW UKURAN AMAN --}}
                     <img src="{{ asset('storage/'.$barang->gambar) }}"
-                         alt="Gambar Barang"
-                         class="img-preview">
+                        alt="Gambar Barang"
+                        class="img-preview">
                 </div>
             @endif
         </div>

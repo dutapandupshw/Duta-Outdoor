@@ -13,15 +13,21 @@ return new class extends Migration
             $table->foreignId('persewaan_id')
                 ->constrained('persewaans')
                 ->cascadeOnDelete();
+
             $table->foreignId('barang_id')
                 ->nullable()
                 ->constrained('barangs')
                 ->nullOnDelete();
+
+            $table->foreignId('barang_unit_id')
+                ->nullable()
+                ->constrained('barang_units')
+                ->nullOnDelete();
+
             $table->string('nama_barang');
             $table->integer('harga_sewa');
             $table->integer('qty');
             $table->integer('subtotal');
-
             $table->timestamps();
         });
     }

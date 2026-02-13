@@ -19,7 +19,8 @@ Route::get('/', function () {
 
 Route::get('/admin/login', [AdminAuthController::class, 'login']);
 Route::post('/admin/login', [AdminAuthController::class, 'prosesLogin']);
-Route::get('/admin/logout', [AdminAuthController::class, 'logout']);
+Route::post('/admin/logout', [AdminAuthController::class, 'logout']);
+
 
 Route::get('/login', function () {
     return redirect('/admin/login');
@@ -59,6 +60,7 @@ Route::middleware('auth:admin')->group(function () {
     Route::get('/admin/barang/{id}/edit', [BarangController::class, 'edit']);
     Route::put('/admin/barang/{id}', [BarangController::class, 'update']);
     Route::delete('/admin/barang/{id}', [BarangController::class, 'destroy']);
+    Route::post('/admin/barang/{id}/repair', [BarangController::class, 'repair']);
 });
 
 /*
@@ -68,31 +70,37 @@ Route::middleware('auth:admin')->group(function () {
 */
 Route::middleware('auth:admin')->group(function () {
 
-    // PERSEWAAN AKTIF
+    // ================= LIST AKTIF =================
     Route::get('/admin/persewaan', [PersewaanController::class, 'index']);
-    Route::get('/admin/persewaan/create', [PersewaanController::class, 'create']);
-    Route::post('/admin/persewaan', [PersewaanController::class, 'store']);
 
-    // RIWAYAT (HARUS DI ATAS {id})
+    // ================= STEP CREATE =================
+    Route::get('/admin/persewaan/create', [PersewaanController::class, 'stepBarang']);
+    Route::post('/admin/persewaan/step-barang', [PersewaanController::class, 'saveStepBarang']);
+
+    Route::get('/admin/persewaan/step-penyewa', [PersewaanController::class, 'stepPenyewa']);
+    Route::post('/admin/persewaan/step-penyewa', [PersewaanController::class, 'saveStepPenyewa']);
+
+    Route::get('/admin/persewaan/step-pembayaran', [PersewaanController::class, 'stepPembayaran']);
+    Route::post('/admin/persewaan/finish', [PersewaanController::class, 'finish']);
+
+    // ================= RIWAYAT (🔥 HARUS DI ATAS {id}) =================
     Route::get('/admin/persewaan/riwayat', [PersewaanController::class, 'riwayat']);
 
-    // 🔥 PRINT / SAVE PDF VIA BROWSER
     Route::get(
         '/admin/persewaan/riwayat/print',
         [PersewaanController::class, 'printRiwayat']
     )->name('riwayat.print');
 
-    // DETAIL RIWAYAT
     Route::get(
         '/admin/persewaan/riwayat/{id}',
         [PersewaanController::class, 'detailRiwayat']
     );
 
-    // DETAIL & KEMBALI
+    // ================= DETAIL =================
     Route::get('/admin/persewaan/{id}', [PersewaanController::class, 'show']);
     Route::post('/admin/persewaan/{id}/kembali', [PersewaanController::class, 'kembalikan']);
 
-    // UPLOAD BUKTI
+    // ================= UPLOAD BUKTI =================
     Route::post(
         '/admin/persewaan/{id}/upload-bukti',
         [PersewaanController::class, 'uploadBukti']

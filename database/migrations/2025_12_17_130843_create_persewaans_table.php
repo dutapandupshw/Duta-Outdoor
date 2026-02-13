@@ -14,13 +14,18 @@ return new class extends Migration
             $table->string('no_hp');
             $table->date('tgl_sewa');
             $table->date('tgl_kembali');
+
+            // ⭐ BARU
+            $table->date('tgl_kembali_real')->nullable();
+            $table->integer('denda')->default(0);
+
             $table->integer('lama_sewa');
             $table->integer('total_harga');
             $table->string('jaminan_sewa');
+
             $table->enum('status', ['disewa', 'kembali'])
                 ->default('disewa');
 
-            // PEMBAYARAN
             $table->string('metode_pembayaran');
             $table->integer('uang_bayar')->default(0);
             $table->integer('kembalian')->default(0);

@@ -75,6 +75,8 @@
             <th>Total Harga</th>
             <th>Status</th>
             <th>Aksi</th>
+            <th>Denda</th>
+            <th>Total Bayar</th>
         </tr>
 
         @forelse($persewaan as $p)
@@ -82,8 +84,9 @@
             <td>{{ $loop->iteration }}</td>
             <td>{{ $p->nama_penyewa }}</td>
             <td>
-                {{ $p->tgl_sewa }}<br>
-                <small>s/d {{ $p->tgl_kembali }}</small>
+                {{ $p->tgl_sewa_format }}
+                s/d <br>
+                {{ $p->tgl_kembali_format }}
             </td>
             <td>
                 @foreach($p->details as $d)
@@ -100,6 +103,9 @@
                     Detail
                 </a>
             </td>
+            <td>Rp {{ number_format($p->denda) }}</td>
+            <td>Rp {{ number_format($p->total_harga + $p->denda) }}</td>
+
         </tr>
         @empty
         <tr>

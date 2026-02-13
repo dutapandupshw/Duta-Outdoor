@@ -53,12 +53,35 @@
 
         .navbar .logout {
             background: #dc2626;
-            color: white;
+            color: #fff !important;
             padding: 8px 15px;
-            border-radius: 5px;
+            border-radius: 6px;
             text-decoration: none;
             font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+            transition: background 0.2s ease;
         }
+
+        /* HOVER */
+        .navbar .logout:hover {
+            background: #b91c1c;
+            color: #fff !important;
+            text-decoration: none;
+        }
+
+        /* VISITED (INI BIANG KELADI) */
+        .navbar .logout:visited {
+            color: #fff !important;
+        }
+
+        /* ACTIVE / FOCUS */
+        .navbar .logout:active,
+        .navbar .logout:focus {
+            color: #fff !important;
+            outline: none;
+        }
+
 
         /* ================= SIDEBAR ================= */
         .sidebar {
@@ -507,6 +530,31 @@
             border: 1px solid #ddd;
             object-fit: cover;
         }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .modal-box {
+            background: white;
+            width: 420px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .unit-row {
+            border-bottom: 1px solid #eee;
+            padding: 8px 0;
+            font-size: 14px;
+        }
     </style>
 </head>
 
@@ -518,7 +566,13 @@
             <img src="{{ asset('FIX 2.jpg') }}" class="navbar-logo">
             <span class="title">Duta Outdoor Collection</span>
         </div>
-        <a href="/admin/logout" class="logout">Logout</a>
+        <form method="POST" action="/admin/logout" style="display:inline;">
+            @csrf
+            <button type="submit" class="btn btn-danger logout">
+                Logout
+            </button>
+        </form>
+
     </div>
 
     <!-- SIDEBAR -->
